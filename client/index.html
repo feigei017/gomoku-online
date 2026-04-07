@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>五子棋在线对战</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- 主容器 -->
+  <div class="container">
+    <!-- 头部 -->
+    <header class="header">
+      <h1>🎮 五子棋在线对战</h1>
+      <div class="online-info">
+        <span class="online-count">在线: <strong id="onlineCount">0</strong></span>
+      </div>
+    </header>
+
+    <!-- 大厅界面 -->
+    <div id="lobbyPanel" class="panel active">
+      <div class="user-info">
+        <div class="avatar" id="userAvatar">👤</div>
+        <div class="user-details">
+          <div class="nickname" id="userNickname">加载中...</div>
+          <div class="stats">
+            <span class="stat">胜: <strong id="wins">0</strong></span>
+            <span class="stat">负: <strong id="losses">0</strong></span>
+            <span class="stat">平: <strong id="draws">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary btn-large" id="createRoomBtn">
+          <span class="icon">🏠</span>
+          创建房间
+        </button>
+        <div class="join-section">
+          <input type="text" id="roomCodeInput" placeholder="输入房间号" maxlength="6" />
+          <button class="btn btn-secondary" id="joinRoomBtn">加入房间</button>
+        </div>
+      </div>
+
+      <div class="rooms-section">
+        <h3>房间列表</h3>
+        <div id="roomsList" class="rooms-list">
+          <div class="empty-state">暂无房间，创建一个吧！</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 房间创建成功界面 -->
+    <div id="roomCreatedPanel" class="panel">
+      <div class="success-message">
+        <div class="success-icon">✅</div>
+        <h2>房间创建成功！</h2>
+        <p>分享房间号给好友，等待TA加入</p>
+        <div class="room-code-display">
+          <div class="label">房间号</div>
+          <div class="code" id="roomCodeDisplay">------</div>
+        </div>
+        <div class="invite-link">
+          <div class="label">邀请链接</div>
+          <div class="link-box">
+            <input type="text" id="inviteLinkInput" readonly />
+            <button class="btn btn-small" id="copyLinkBtn">复制</button>
+          </div>
+        </div>
+        <button class="btn btn-outline" id="cancelCreateBtn">取消</button>
+      </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="gamePanel" class="panel">
+      <div class="game-header">
+        <div class="room-info">
+          <span class="room-id">房间: <strong id="currentRoomId">------</strong></span>
+          <span class="game-state" id="gameState">等待对手...</span>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-small btn-outline" id="leaveRoomBtn">离开房间</button>
+        </div>
+      </div>
+
+      <div class="game-content">
+        <!-- 玩家信息 -->
+        <div class="players-info">
+          <div class="player-card" id="blackPlayer">
+            <div class="player-avatar black">⚫</div>
+            <div class="player-details">
+              <div class="player-name">等待中...</div>
+              <div class="player-status"></div>
+            </div>
+            <div class="turn-indicator" id="blackTurn"></div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="player-card" id="whitePlayer">
+            <div class="player-avatar white">⚪</div>
+            <div class="player-details">
+              <div class="player-name">等待中...</div>
+              <div class="player-status"></div>
+            </div>
+            <div class="turn-indicator" id="whiteTurn"></div>
+          </div>
+        </div>
+
+        <!-- 棋盘 -->
+        <div class="board-container">
+          <canvas id="gameBoard" width="600" height="600"></canvas>
+          <div id="winLine" class="win-line"></div>
+        </div>
+
+        <!-- 观战者列表 -->
+        <div class="spectators-section" id="spectatorsSection">
+          <div class="spectators-header">
+            <span>👥 观战者 (<span id="spectatorCount">0</span>)</span>
+          </div>
+          <div id="spectatorsList" class="spectators-list"></div>
+        </div>
+
+        <!-- 游戏控制 -->
+        <div class="game-controls">
+          <button class="btn btn-secondary" id="undoBtn" disabled>悔棋</button>
+          <button class="btn btn-danger" id="surrenderBtn" disabled>认输</button>
+          <button class="btn btn-outline" id="restartBtn" disabled>重新开始</button>
+        </div>
+      </div>
+
+      <!-- 聊天区域 -->
+      <div class="chat-section">
+        <div class="chat-messages" id="chatMessages">
+          <div class="system-message">欢迎来到五子棋在线对战！</div>
+        </div>
+        <div class="chat-input-box">
+          <input type="text" id="chatInput" placeholder="发送消息..." maxlength="200" />
+          <button class="btn btn-small btn-primary" id="sendChatBtn">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 游戏结束弹窗 -->
+    <div id="gameOverModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-icon" id="gameOverIcon">🏆</div>
+        <h2 id="gameOverTitle">游戏结束</h2>
+        <p id="gameOverMessage"></p>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="playAgainBtn">再来一局</button>
+          <button class="btn btn-secondary" id="backToLobbyBtn">返回大厅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 确认弹窗 -->
+    <div id="confirmModal" class="modal">
+      <div class="modal-content">
+        <h2 id="confirmTitle">确认</h2>
+        <p id="confirmMessage"></p>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="confirmYesBtn">确定</button>
+          <button class="btn btn-outline" id="confirmNoBtn">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 提示信息 -->
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <!-- Socket.io 客户端库 -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
